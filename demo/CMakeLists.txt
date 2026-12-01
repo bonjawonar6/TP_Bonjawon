@@ -1,8 +1,5 @@
-add_executable(demo_collection demo_collection.cxx)
-target_link_libraries(demo_collection particules)
-
-add_executable(demo_benchmark demo_benchmark.cxx)
-target_link_libraries(demo_benchmark particules)
-
 add_executable(demo_systeme_solaire demo_systeme_solaire.cxx)
 target_link_libraries(demo_systeme_solaire particules)
+
+add_executable(demo_univers demo_univers.cxx)
+target_link_libraries(demo_univers particules)

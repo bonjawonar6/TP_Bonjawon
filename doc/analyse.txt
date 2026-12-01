@@ -24,10 +24,11 @@ Choix effectués :
 2. Génération aléatoire (Q2)
 ----------------------------
 
-La fonction creerParticuleAleatoire tire la masse, la position et la
-vitesse avec un générateur std::mt19937. Le générateur est passé par
-référence : s'il était passé par valeur, chaque appel utiliserait une copie
-dans le même état et toutes les particules seraient identiques.
+La méthode ajouterParticulesAleatoires de la classe Univers tire la masse,
+la position et la vitesse avec un générateur std::mt19937. Un seul
+générateur est utilisé pour toutes les particules : si on utilisait une
+copie du générateur (ou un nouveau générateur avec la même graine) pour
+chaque particule, elles seraient toutes identiques.
 
 La masse est tirée dans [0.000001 ; 1] et non [0 ; 1] pour éviter une masse
 nulle, qui provoquerait une division par zéro dans l'algorithme de
@@ -84,16 +85,14 @@ choisit donc std::vector pour la suite du projet.
 4. Algorithme de Störmer-Verlet (Q4)
 ------------------------------------
 
-L'algorithme est découpé en deux fonctions (fichier src/verlet.cxx) :
+L'algorithme est découpé en deux parties (aujourd'hui des méthodes de la
+classe Univers, voir la partie 9) :
 - calculerForces : pour chaque particule i, on additionne les forces
   F_ij = mi * mj / r^3 * r_ij exercées par toutes les autres particules j.
   C'est une double boucle, donc le coût est proportionnel à N^2.
-- pasVerlet : un pas de temps de l'algorithme. On met à jour les positions
+- avancer : un pas de temps de l'algorithme. On met à jour les positions
   en gardant les anciennes forces, on recalcule les forces, puis on met à
   jour les vitesses avec la moyenne des anciennes et nouvelles forces.
-
-Deux tests simples vérifient le code : deux masses égales s'attirent avec
-des forces opposées, et une particule seule avance en ligne droite.
 
 
 5. Vérification sur le système solaire (Q5)
@@ -134,3 +133,138 @@ Les positions sont lues avec les accesseurs (getPosition) et non par accès
 direct aux attributs. Le fichier fait 31234 lignes. On peut tracer les
 orbites avec gnuplot, par exemple :
     plot 'trajectoires.txt' u 4:5 w l t 'Terre', '' u 6:7 w l t 'Jupiter'
+
+
+=====================================================================
+LAB 3 : UTILISATION DES OPÉRATEURS
+=====================================================================
+
+7. La classe Vecteur (Q1, Q2, Q3)
+---------------------------------
+
+La classe Vecteur (include/vecteur.hxx) représente un vecteur de dimension
+3. Les composantes sont stockées dans trois attributs privés x, y, z.
+
+Elle contient :
+- un constructeur par défaut (vecteur nul) et un constructeur à partir des
+  trois composantes ; le constructeur par copie et l'opérateur = générés
+  par le compilateur suffisent, car la classe n'a pas de pointeur ;
+- des accesseurs et mutateurs, et un opérateur [] en lecture ;
+- la norme et le produit scalaire ;
+- les opérateurs +=, -=, *=, /= puis +, -, * et / écrits à partir de
+  ceux-ci (comme conseillé dans le cours 03), l'opposé -v, et s * v ;
+- les opérateurs == et != ;
+- l'opérateur << pour afficher un vecteur avec std::cout.
+
+Les tests de chacune de ces méthodes (Q3) seront ajoutés dans une prochaine
+étape.
+
+
+8. Particule avec des Vecteur (Q4)
+----------------------------------
+
+Les std::array<double, 3> de la classe Particule ont été remplacés par des
+Vecteur. Le code de la simulation est plus court et plus lisible : par
+exemple la mise à jour de la position s'écrit maintenant en une ligne,
+x + dt * (v + 0.5 / m * f * dt), comme dans l'algorithme.
+
+Pour vérifier qu'on n'a rien cassé, on a relancé la simulation du système
+solaire : on obtient exactement les mêmes positions finales et la même
+énergie qu'avant la modification.
+
+
+9. La classe Univers (Q5, Q6)
+-----------------------------
+
+La classe Univers (include/univers.hxx) contient la dimension et la
+collection de particules (un std::vector, choisi au Lab 2) ; le nombre de
+particules est la taille de cette collection. Elle permet de :
+- ajouter des particules ;
+- calculer les forces (calculerForces) ;
+- faire un pas de Störmer-Verlet (avancer) : positions, forces, vitesses ;
+- faire évoluer l'univers jusqu'à t_end (evoluer), en écrivant l'état à
+  chaque pas ;
+- afficher l'état, c'est-à-dire les positions (afficher) ; seules les
+  coordonnées utiles selon la dimension sont écrites.
+Les fonctions écrites au Lab 2 (Störmer-Verlet, création de particules
+aléatoires) sont devenues des méthodes de cette classe : le dossier src ne
+contient plus que les fichiers des trois classes (Particule, Vecteur,
+Univers).
+
+Pour la Q6, la méthode remplirCube place (2^5)^3 = 32768 particules sur
+une grille régulière du cube [0;1]^3 (32 particules par arête), toutes avec
+la même masse 1/N et la même vitesse (nulle). La création prend environ
+0.01 s (programme demo_univers).
+
+
+10. Performances en insertion (Q7)
+----------------------------------
+
+Temps pour remplir l'univers avec (2^k)^3 particules :
+
+    k    N           temps
+    3    512         0.00017 s
+    4    4096        0.0012 s
+    5    32768       0.0098 s
+    6    262144      0.081 s
+    7    2097152     0.50 s
+
+Le temps est à peu près proportionnel à N (multiplié par 8 quand N est
+multiplié par 8). L'insertion reste rapide même pour 2 millions de
+particules : ce n'est pas elle qui limite la simulation. On pourrait encore
+l'accélérer en réservant la place à l'avance (méthode reserve de
+std::vector), pour éviter que le vecteur soit recopié quand il grandit.
+
+
+11. Performances du calcul des interactions (Q8)
+------------------------------------------------
+
+Temps d'un seul calcul des forces (version simple, double boucle complète) :
+
+    k    N        temps
+    3    512      0.033 s
+    4    4096     1.9 s
+    5    32768    183 s   (environ 3 minutes)
+
+Quand N est multiplié par 8, le temps est multiplié par environ 60 à 90,
+c'est-à-dire à peu près 8^2 = 64 : le coût est proportionnel à N^2, car
+chaque particule interagit avec toutes les autres.
+En extrapolant, un seul calcul des forces prendrait environ 3 heures pour
+k = 6 et plusieurs jours pour k = 7. Ces cas n'ont donc pas été lancés.
+Une simulation complète demande en plus des milliers de pas de temps.
+
+
+12. Diviser le temps de calcul par 2 (Q9)
+-----------------------------------------
+
+D'après la 3e loi de Newton, F_ji = -F_ij. Dans la version simple, chaque
+paire (i, j) est calculée deux fois. Dans calculerForces, la boucle sur j
+commence à i + 1 : on calcule F_ij une seule fois, on l'ajoute à la force
+de i et on la retire à celle de j. Le nombre de calculs est divisé par 2.
+
+Mesures :
+
+    k    N        simple     optimisée   rapport
+    3    512      0.033 s    0.019 s     1.7
+    4    4096     1.9 s      1.5 s       1.3
+    5    32768    183 s      117 s       1.6
+
+On gagne bien du temps, mais le rapport est un peu inférieur à 2 : chaque
+calcul de paire demande maintenant deux mises à jour (pour i et pour j)
+dans un tableau de forces, et le programme est compilé sans optimisation.
+
+
+13. Autres simplifications possibles (Q10)
+------------------------------------------
+
+- Rayon de coupure : la force diminue en 1/r^2, donc on pourrait ignorer
+  les particules trop éloignées les unes des autres. Avec un découpage de
+  l'espace en cellules, on ne regarderait que les cellules voisines, et le
+  coût deviendrait proche de N au lieu de N^2.
+- Masses négligeables : une particule de masse très faible (comme la
+  comète de Halley) n'a presque aucun effet sur les autres ; on pourrait ne
+  calculer que la force qu'elle subit.
+- Calculs plus économes : calculer 1/r^3 une seule fois par paire, éviter
+  les copies de vecteurs dans les boucles.
+- Compiler avec l'option -O2 pour que le compilateur optimise le code.
+- Paralléliser les boucles sur plusieurs cœurs du processeur.

@@ -2,23 +2,22 @@
 
 Petite bibliothèque C++ de simulation de particules (cours C++ pour les mathématiques appliquées).
 
-## Compiler et tester
+## Compiler
 
 ```bash
 mkdir -p build && cd build
 cmake ..
 make
-ctest
 ```
 
 ## Programmes de démonstration
 
 Depuis le dossier `build/` :
 
-- `./demo/demo_collection` : crée et affiche une collection de particules aléatoires.
-- `./demo/demo_benchmark` : compare les performances de vector, list, deque et set.
 - `./demo/demo_systeme_solaire` : simule le Soleil, la Terre, Jupiter et la comète de Halley
   avec Störmer-Verlet et écrit les positions dans `trajectoires.txt`.
+- `./demo/demo_univers` : crée un univers de 32768 particules réparties sur le cube unitaire,
+  puis mesure les temps d'insertion et de calcul des forces.
 
 Pour tracer les orbites avec gnuplot :
 

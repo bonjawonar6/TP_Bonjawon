@@ -1,7 +1,7 @@
 #ifndef PARTICULE_HXX
 #define PARTICULE_HXX
 
-#include <array>
+#include "vecteur.hxx"
 
 
 /**
@@ -21,13 +21,13 @@ class  Particule{
         double masse;
 
         /** @brief Position de la particule */
-        std::array<double, 3> position;
+        Vecteur position;
 
         /** @brief Vitesse de la particule */
-        std::array<double, 3> vitesse;
+        Vecteur vitesse;
 
         /** @brief Force appliquée à la particule */
-        std::array<double, 3> force;
+        Vecteur force;
 
     
     public:
@@ -36,10 +36,10 @@ class  Particule{
          * @param id L'identifiant de la particule
          * @param cat La catégorie de la particule
          * @param m La masse de la particule
-         * @param p La position initiale de la particule (tableau de 3 doubles)
-         * @param v La vitesse initiale de la particule (tableau de 3 doubles)
+         * @param p La position initiale de la particule 
+         * @param v La vitesse initiale de la particule 
          */
-        Particule(int id,int cat, double m, const std::array<double, 3>& p, const std::array<double, 3>& v);
+        Particule(int id,int cat, double m, const Vecteur& p, const Vecteur& v);
 
         /**
          * @brief Récupère l'identifiant de la particule
@@ -81,38 +81,38 @@ class  Particule{
          * @brief Récupère la position de la particule
          * @return La position de la particule
          */
-        const std::array<double, 3>& getPosition() const;
+        const Vecteur& getPosition() const;
         
         /**
          * @brief Définit la position de la particule
          * @param p La position à définir
          */
-        void setPosition(const std::array<double, 3>& p);
+        void setPosition(const Vecteur& p);
         
         /**
          * @brief Récupère la vitesse de la particule
          * @return La vitesse de la particule
          */
-        const std::array<double, 3>& getVitesse() const;
+        const Vecteur& getVitesse() const;
         
         /**
          * @brief Définit la vitesse de la particule
          * @param v La vitesse à définir
          */
-        void setVitesse(const std::array<double, 3>& v);
+        void setVitesse(const Vecteur& v);
         
         /**
          * @brief Récupère la force appliquée à la particule
          * @return La force appliquée à la particule
          */
-        const std::array<double, 3>& getForce() const;
+        const Vecteur& getForce() const;
         
         
         /**
-         * @brief Définit la force appliquée à la particules
+         * @brief Définit la force appliquée à la particule
          * @param f La force à définir
          */
-        void setForce(const std::array<double, 3>& f);
+        void setForce(const Vecteur& f);
 
         /** @brief Compare deux particules selon leur identifiant
          * (nécessaire pour ranger des particules dans un std::set).
